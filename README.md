@@ -98,12 +98,11 @@ ID cards › **Card stock** (Admin, ID Officer).
 6. If text lands off-center, adjust **Shift right / Shift down** in mm and print again. Misprints: Card prints › Mark spoiled.
 
 ## Run
-1. Start **MySQL** in the XAMPP Control Panel.
-2. Run:
-```
-php artisan serve
-```
-Open http://localhost:8000 and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`. Change that password after the first login (Users › Edit).
+Start **Apache** and **MySQL** in the XAMPP Control Panel, then open http://localhost:8000 and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`. Change that password after the first login (Users › Edit).
+
+The app runs on XAMPP's own Apache and PHP (`C:\xampp\php`, PHP 8.5). Port 8000 belongs to this app; port 80 stays free for other sites in `htdocs`. Do not run `php artisan serve` at the same time, because it uses the same port.
+
+After changing `.env`, run `php artisan config:clear`. No Apache restart is needed.
 
 ## Fresh setup on another PC
 Needs PHP 8.3 or newer (with `pdo_mysql` and `gd` enabled), Composer, and XAMPP (MariaDB/MySQL).
@@ -120,6 +119,11 @@ php artisan key:generate
 # set ADMIN_PASSWORD in .env (and DB_PASSWORD if your MySQL root account has one)
 php artisan migrate --seed
 ```
+4. Set up Apache (once):
+   - In `C:\xampp\php\php.ini`, enable `extension=gd` (remove the `;`). Photos are cropped with GD.
+   - Copy `deploy/apache-pcg-rfid.conf` to `C:\xampp\apache\conf\extra\httpd-pcg-rfid.conf`. If the project is not in `C:\Users\Desktop\Desktop\pcg-rfid-id`, change the two paths in it.
+   - Add `Include "conf/extra/httpd-pcg-rfid.conf"` at the end of `C:\xampp\apache\conf\httpd.conf`.
+   - Restart Apache in the XAMPP Control Panel. Apache errors for this app go to `C:\xampp\apache\logs\pcg-rfid-error.log`.
 
 ## Notes
 - Database: XAMPP MySQL/MariaDB, database `pcg_rfid`, settings in the `DB_*` lines of `.env`. Back up with phpMyAdmin (Export) or `C:\xampp\mysql\bin\mysqldump -u root pcg_rfid > backup.sql`.
