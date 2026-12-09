@@ -1,0 +1,27 @@
+body { font-family: "Times New Roman", serif; margin: 0; color: #000; background: #e9edf2; }
+.toolbar { font-family: "Segoe UI", sans-serif; font-size: 14px; display: flex; gap: 1rem; align-items: center; padding: .7rem 1.2rem; background: #f4f6f9; border-bottom: 1px solid #d9e0e8; }
+.toolbar form { display: flex; gap: .4rem; margin: 0; }
+.toolbar input, .toolbar button { font: inherit; padding: .3rem .6rem; }
+.muted { color: #5b6878; }
+.dtr { width: 105mm; margin: 1rem auto; padding: 8mm; background: #fff; font-size: 10pt; }
+.form-no { font-size: 8pt; font-style: italic; }
+h1 { text-align: center; font-size: 13pt; margin: 2mm 0 3mm; letter-spacing: 1pt; }
+.name { text-align: center; font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 1mm; }
+.caption { text-align: center; font-size: 8pt; }
+.meta { font-size: 9pt; margin: 2mm 0; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+th, td { border: 1px solid #000; text-align: center; padding: .4mm 1mm; height: 4.2mm; }
+th { font-weight: bold; }
+tr.weekend td { background: #f3f3f3; }
+td.remark { font-style: italic; font-size: 8pt; }
+tr.total td { font-weight: bold; }
+.certify { font-size: 8.5pt; font-style: italic; text-align: justify; margin: 3mm 0 8mm; }
+.verified { font-size: 8.5pt; font-style: italic; margin: 6mm 0 8mm; }
+.sign { text-align: center; border-top: 1px solid #000; width: 75%; margin: 0 auto; padding-top: .5mm; font-size: 9pt; }
+@media print {
+    @page { size: A4; margin: 10mm; }
+    body { background: #fff; }
+    .no-print { display: none; }
+    .dtr { margin: 0; padding: 0; }
+    tr.weekend td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
