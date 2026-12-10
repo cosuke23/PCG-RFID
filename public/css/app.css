@@ -217,3 +217,132 @@ a.stat:focus-visible { outline: 2px solid var(--navy-2); outline-offset: 2px; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     .dash-grid table { font-size: .85rem; }
 }
+
+/* ==========================================================================
+   Glass theme
+   Frosted, translucent panels over a soft navy background. Data tables stay
+   nearly opaque so rows read as easily as before. No blur support, "reduce
+   transparency" and printing all fall back to solid surfaces (end of file).
+   ========================================================================== */
+:root {
+    --glass: rgba(255, 255, 255, .62);        /* panels, tiles */
+    --glass-strong: rgba(255, 255, 255, .86); /* tables, forms: text-heavy surfaces */
+    --glass-edge: rgba(255, 255, 255, .7);    /* light rim on panel edges */
+    --glass-line: rgba(0, 31, 91, .1);
+    --glass-shadow: 0 8px 28px rgba(0, 31, 91, .1), 0 1px 2px rgba(0, 31, 91, .06);
+    --glass-blur: blur(16px) saturate(160%);
+    --radius-lg: 14px;
+}
+
+/* Background: fixed layer (not background-attachment, which phones ignore). */
+body { background: #eef2f9; position: relative; }
+body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(52rem 34rem at 8% -8%, rgba(0, 51, 160, .2), transparent 62%),
+        radial-gradient(40rem 30rem at 102% 12%, rgba(0, 31, 91, .16), transparent 60%),
+        radial-gradient(36rem 28rem at 70% 108%, rgba(201, 162, 39, .14), transparent 60%),
+        linear-gradient(180deg, #f3f6fb 0%, #e8eef8 100%);
+}
+
+/* Menu bar: dark glass that stays at the top while scrolling. */
+.topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(0, 31, 91, .82);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: 0 6px 24px rgba(0, 31, 91, .18);
+}
+.topbar nav a.active, .topbar nav a:hover { background: rgba(255, 255, 255, .16); }
+.topbar nav a.active { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+
+/* Panels and tiles. */
+.card, .attention, .stat, .stock-big, .verify-result, fieldset {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
+}
+.form.card, .login .card { background: var(--glass-strong); }
+.attention { border-left: 4px solid var(--navy-2); }
+.stat { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+a.stat:hover { transform: translateY(-2px); border-color: rgba(0, 51, 160, .35); box-shadow: 0 12px 30px rgba(0, 31, 91, .16); }
+
+/* Data tables: near-solid so long lists stay easy to scan. */
+table {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-lg);
+    border-collapse: separate; border-spacing: 0; overflow: hidden;
+    box-shadow: var(--glass-shadow);
+}
+th { background: rgba(232, 238, 249, .9); border-bottom: 1px solid var(--glass-line); }
+td { border-bottom: 1px solid var(--glass-line); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: rgba(0, 51, 160, .045); }
+
+/* Status boxes keep their status colours, on glass. */
+.verify-result { border-width: 3px; }
+.verify-result[data-result=valid] { background: rgba(241, 250, 245, .82); }
+.verify-result[data-result=expired] { background: rgba(255, 248, 236, .85); }
+.verify-result[data-result=revoked], .verify-result[data-result=inactive], .verify-result[data-result=unknown] { background: rgba(253, 241, 240, .85); }
+.stock-big.low { background: rgba(253, 241, 240, .85); }
+.flash, .errors, .reader-status {
+    border-radius: 10px;
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: 0 4px 16px rgba(0, 31, 91, .07);
+}
+.flash { background: rgba(227, 243, 234, .85); }
+.errors { background: rgba(251, 233, 232, .88); }
+.reader-status { background: rgba(238, 242, 246, .75); border: 1px solid var(--glass-edge); }
+
+/* Controls. */
+input, select, textarea { background: rgba(255, 255, 255, .9); border-color: rgba(0, 31, 91, .18); border-radius: 8px; }
+.btn { border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 51, 160, .22); }
+.btn-ghost { background: rgba(255, 255, 255, .7); box-shadow: none; border-color: rgba(0, 51, 160, .35); }
+.tabs { border-bottom-color: var(--glass-line); }
+
+/* Login and attendance kiosk: deep navy background. */
+body.guest, body.kiosk { background: var(--navy); }
+body.guest::before, body.kiosk::before {
+    background:
+        radial-gradient(46rem 32rem at 15% 10%, rgba(0, 51, 160, .85), transparent 65%),
+        radial-gradient(38rem 28rem at 90% 90%, rgba(201, 162, 39, .28), transparent 60%),
+        radial-gradient(30rem 24rem at 85% 5%, rgba(63, 114, 214, .35), transparent 60%),
+        linear-gradient(160deg, #001f5b 0%, #00143d 100%);
+}
+.guest .login-brand h1, .guest .login-brand .org { color: #fff; }
+.guest .login-brand .org { color: rgba(255, 255, 255, .82); }
+.guest .login > p.muted { color: rgba(255, 255, 255, .78); }
+.guest .login .card {
+    background: rgba(255, 255, 255, .88);
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-top: 4px solid var(--gold);
+    box-shadow: 0 24px 60px rgba(0, 10, 40, .45);
+}
+
+/* Kiosk top strip: dark glass. */
+body.kiosk .kiosk-head { background: rgba(0, 10, 40, .45); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-bottom: 1px solid rgba(255, 255, 255, .12); }
+
+/* Fallbacks: solid surfaces when blur is missing or the user asks for less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card, .attention, .stat, .stock-big, fieldset, table { background: #fff; }
+    .topbar { background: var(--navy); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .card, .attention, .stat, .stock-big, fieldset, table, .guest .login .card { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .topbar { background: var(--navy); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stat, a.stat:hover { transition: none; transform: none; }
+}
+@media print {
+    body::before { display: none; }
+    .card, .attention, .stat, .stock-big, fieldset, table, .verify-result {
+        background: #fff !important; box-shadow: none !important;
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+        border-radius: 0;
+    }
+    table { border-collapse: collapse; }
+}

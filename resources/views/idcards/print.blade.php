@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Print ID cards · PCG RFID ID System</title>
-    <link rel="stylesheet" href="{{ asset('css/idcard.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/idcard.css') }}">
     {{-- Page size is switched by the script: CR80 card or A4 test sheet. --}}
     <style id="page-style">@page { size: 54mm 85.6mm; margin: 0; }</style>
 </head>

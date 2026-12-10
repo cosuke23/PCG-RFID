@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Attendance kiosk · PCG RFID ID System</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/kiosk.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/app.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/kiosk.css') }}">
 </head>
 <body class="kiosk">
 <header class="kiosk-head">
@@ -52,7 +52,7 @@
     </form>
 </main>
 
-<script src="{{ asset('js/reader.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('js/reader.js') }}"></script>
 <script>
 (() => {
     const $ = (id) => document.getElementById(id);

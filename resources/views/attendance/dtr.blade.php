@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>DTR {{ $person->fullName() }} {{ $month->format('F Y') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/dtr.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/dtr.css') }}">
 </head>
 <body>
 @php($M = fn ($m) => [$m ? intdiv($m, 60) : '', $m ? $m % 60 : ''])

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#001f5b">
     <title>@yield('title') · PCG RFID ID System</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/app.css') }}">
     <script>document.documentElement.classList.add('js');</script>
 </head>
-<body>
+<body @guest class="guest" @endguest>
 <a href="#main" class="skip-link">Skip to content</a>
 @auth
     @php

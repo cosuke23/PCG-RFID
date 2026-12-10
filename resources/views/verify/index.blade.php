@@ -46,7 +46,7 @@
     </tbody>
 </table>
 
-<script src="{{ asset('js/reader.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('js/reader.js') }}"></script>
 <script>
 (() => {
     const bridge = @json($bridgeUrl);
