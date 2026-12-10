@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
-#[Fillable(['uid', 'card_id', 'personnel_id', 'result', 'user_id'])]
+#[Fillable(['uid', 'card_id', 'personnel_id', 'result', 'user_id', 'station_id'])]
 class Scan extends Model
 {
     const UPDATED_AT = null;
@@ -65,6 +65,11 @@ class Scan extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function station(): BelongsTo
+    {
+        return $this->belongsTo(Station::class);
     }
 
     public function label(): string

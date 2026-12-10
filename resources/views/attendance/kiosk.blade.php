@@ -13,14 +13,21 @@
     <span id="station-label"></span>
     <details class="kiosk-settings">
         <summary>Station settings</summary>
-        <label>Station name <input id="station" maxlength="50"></label>
-        <label>Mode
-            <select id="mode">
-                <option value="auto">Automatic (IN, then OUT)</option>
-                <option value="in">IN only</option>
-                <option value="out">OUT only</option>
-            </select>
-        </label>
+        @if ($station)
+            {{-- Enrolled PC: name and mode are set by an admin on the Stations page. --}}
+            <p>Enrolled station: <b>{{ $station->name }}</b><br>{{ \App\Models\Station::MODES[$station->mode] }}</p>
+            <input type="hidden" id="station" value="{{ $station->name }}">
+            <input type="hidden" id="mode" value="{{ $station->mode }}">
+        @else
+            <label>Station name <input id="station" maxlength="50"></label>
+            <label>Mode
+                <select id="mode">
+                    <option value="auto">Automatic (IN, then OUT)</option>
+                    <option value="in">IN only</option>
+                    <option value="out">OUT only</option>
+                </select>
+            </label>
+        @endif
         <a href="{{ route('personnel.index') }}">Exit kiosk</a>
     </details>
 </header>
@@ -55,13 +62,17 @@
     const offset = {{ now()->getTimestampMs() }} - Date.now();
     let resetTimer;
 
-    // Station settings are remembered on this PC.
-    $('station').value = localStorage.getItem('kiosk.station') || 'Station 1';
-    $('mode').value = localStorage.getItem('kiosk.mode') || 'auto';
-    const showStation = () => $('station-label').textContent = `${$('station').value} · ${$('mode').selectedOptions[0].text}`;
-    for (const id of ['station', 'mode']) {
-        $(id).addEventListener('change', () => { localStorage.setItem('kiosk.' + id, $(id).value); showStation(); });
+    const enrolled = @json($station !== null);
+    const modeLabels = @json(\App\Models\Station::MODES);
+    if (!enrolled) {
+        // Not an enrolled station: settings are remembered on this PC.
+        $('station').value = localStorage.getItem('kiosk.station') || 'Station 1';
+        $('mode').value = localStorage.getItem('kiosk.mode') || 'auto';
+        for (const id of ['station', 'mode']) {
+            $(id).addEventListener('change', () => { localStorage.setItem('kiosk.' + id, $(id).value); showStation(); });
+        }
     }
+    function showStation() { $('station-label').textContent = `${$('station').value} · ${modeLabels[$('mode').value]}`; }
     showStation();
 
     setInterval(() => {
@@ -124,6 +135,7 @@
     document.addEventListener('click', (e) => { if (!e.target.closest('.kiosk-settings')) $('manual-uid').focus(); });
 
     listenForCards(@json($bridgeUrl), tap, say);
+    stationHeartbeat(@json(route('stations.heartbeat')), csrf);
 })();
 </script>
 </body>

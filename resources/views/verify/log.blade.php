@@ -11,11 +11,17 @@
                 <option value="{{ $value }}" @selected(request('result') === $value)>{{ $label }}</option>
             @endforeach
         </select>
+        <select name="station" aria-label="Station">
+            <option value="">All stations</option>
+            @foreach ($stations as $station)
+                <option value="{{ $station->id }}" @selected(request('station') == $station->id)>{{ $station->name }}</option>
+            @endforeach
+        </select>
         <button class="btn btn-ghost">Filter</button>
     </form>
 </div>
 <table>
-    <thead><tr><th>Time</th><th>Result</th><th>Personnel</th><th>Card UID</th><th>Checked by</th></tr></thead>
+    <thead><tr><th>Time</th><th>Result</th><th>Personnel</th><th>Card UID</th><th>Station</th><th>Checked by</th></tr></thead>
     <tbody>
     @forelse ($scans as $scan)
         <tr>
@@ -30,10 +36,11 @@
                 @endif
             </td>
             <td class="uid">{{ implode(' ', str_split($scan->uid, 2)) }}</td>
+            <td>{{ $scan->station?->name ?? '—' }}</td>
             <td>{{ $scan->user?->name ?? '—' }}</td>
         </tr>
     @empty
-        <tr><td colspan="5" class="muted">No scans.</td></tr>
+        <tr><td colspan="6" class="muted">No scans.</td></tr>
     @endforelse
     </tbody>
 </table>

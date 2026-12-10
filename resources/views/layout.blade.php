@@ -3,40 +3,62 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#001f5b">
     <title>@yield('title') · PCG RFID ID System</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+<a href="#main" class="skip-link">Skip to content</a>
 @auth
-    <header class="topbar">
-        <a href="{{ route('personnel.index') }}" class="brand">PCG RFID ID System</a>
-        <nav>
-            <a href="{{ route('personnel.index') }}" @class(['active' => request()->routeIs('personnel.*')])>Personnel</a>
-            @if (auth()->user()->canVerify())
-                <a href="{{ route('verify') }}" @class(['active' => request()->routeIs('verify*')])>Verify</a>
-            @endif
-            @if (auth()->user()->canEditPersonnel())
-                <a href="{{ route('attendance.daily') }}" @class(['active' => request()->routeIs('attendance.*')])>Attendance</a>
-            @elseif (auth()->user()->canVerify())
-                <a href="{{ route('attendance.kiosk') }}">Attendance kiosk</a>
-            @endif
-            @if (auth()->user()->canEditPersonnel())
-                <a href="{{ route('scans.index') }}" @class(['active' => request()->routeIs('scans.*')])>Scan log</a>
-                <a href="{{ route('idcards.expiring') }}" @class(['active' => request()->routeIs('idcards.*', 'stock.*')])>ID cards</a>
-                <a href="{{ route('reports.show') }}" @class(['active' => request()->routeIs('reports.*')])>Reports</a>
-            @endif
-            @if (auth()->user()->isAdmin())
-                <a href="{{ route('users.index') }}" @class(['active' => request()->routeIs('users.*')])>Users</a>
-                <a href="{{ route('audit.index') }}" @class(['active' => request()->routeIs('audit.*')])>Audit log</a>
-            @endif
+    @php
+        $seal = file_exists(public_path('img/pcg-seal.png')) ? asset('img/pcg-seal.png') : null;
+        $user = auth()->user();
+        // [route, label, route patterns that mark it current, shown to this user]
+        $nav = [
+            ['dashboard', 'Dashboard', ['dashboard'], $user->canEditPersonnel()],
+            ['personnel.index', 'Personnel', ['personnel.*'], true],
+            ['verify', 'Verify', ['verify*'], $user->canVerify()],
+            ['attendance.daily', 'Attendance', ['attendance.*'], $user->canEditPersonnel()],
+            ['attendance.kiosk', 'Attendance kiosk', ['attendance.kiosk'], $user->canVerify() && ! $user->canEditPersonnel()],
+            ['scans.index', 'Scan log', ['scans.*'], $user->canEditPersonnel()],
+            ['idcards.expiring', 'ID cards', ['idcards.*', 'stock.*'], $user->canEditPersonnel()],
+            ['reports.show', 'Reports', ['reports.*'], $user->canEditPersonnel()],
+            ['users.index', 'Users', ['users.*'], $user->isAdmin()],
+            ['stations.index', 'Stations', ['stations.*'], $user->isAdmin()],
+            ['audit.index', 'Audit log', ['audit.*'], $user->isAdmin()],
+        ];
+    @endphp
+    <header class="topbar" id="topbar">
+        <a href="{{ route('home') }}" class="brand">
+            @if ($seal)<img src="{{ $seal }}" alt="">@endif
+            PCG RFID ID System
+        </a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+        <nav id="main-nav" aria-label="Main">
+            @foreach ($nav as [$route, $label, $patterns, $show])
+                @continue(! $show)
+                <a href="{{ route($route) }}" @class(['active' => request()->routeIs(...$patterns)]) @if (request()->routeIs(...$patterns)) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
         </nav>
         <div class="who">
-            <span>{{ auth()->user()->name }} · {{ auth()->user()->roleLabel() }}</span>
+            <span>{{ $user->name }} · {{ $user->roleLabel() }}</span>
             <form method="post" action="{{ route('logout') }}">@csrf<button class="btn-link">Log out</button></form>
         </div>
     </header>
+    <script>
+        (() => {
+            const bar = document.getElementById('topbar');
+            const btn = bar.querySelector('.nav-toggle');
+            btn.addEventListener('click', () => {
+                const open = bar.classList.toggle('open');
+                btn.setAttribute('aria-expanded', String(open));
+                btn.textContent = open ? 'Close' : 'Menu';
+            });
+        })();
+    </script>
 @endauth
-<main>
+<main id="main" tabindex="-1">
     @if (session('status'))
         <div class="flash" role="status">{{ session('status') }}</div>
     @endif

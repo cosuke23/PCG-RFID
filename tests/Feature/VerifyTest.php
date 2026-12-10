@@ -124,4 +124,20 @@ class VerifyTest extends TestCase
 
         $this->post('/login', ['email' => 'guard@pcg.local', 'password' => 'password'])->assertRedirect(route('verify'));
     }
+
+    public function test_card_checks_are_rate_limited_per_account(): void
+    {
+        $this->cardFor();
+        for ($i = 0; $i < \App\Providers\AppServiceProvider::CARD_SCANS_PER_MINUTE; $i++) {
+            $this->check('04A1B2C3')->assertOk();
+        }
+
+        $this->check('04A1B2C3')->assertStatus(429)->assertJson(['message' => 'Too many card taps. Wait a minute, then tap again.']);
+
+        // Another account is not affected, and the limit resets after a minute.
+        $other = User::factory()->create(['role' => 'verifier']);
+        $this->actingAs($other)->postJson(route('attendance.tap'), ['uid' => '04A1B2C3', 'mode' => 'auto'])->assertOk();
+        $this->travel(61)->seconds();
+        $this->check('04A1B2C3')->assertOk();
+    }
 }

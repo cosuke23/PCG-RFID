@@ -4,7 +4,7 @@
 #   -Reader          part of the reader name to prefer when several readers are plugged in
 param(
     [int]$Port = 47800,
-    [string]$AllowedOrigins = 'http://localhost:8000,http://127.0.0.1:8000',
+    [string]$AllowedOrigins = 'http://localhost:8000,http://127.0.0.1:8000,http://localhost:8001,http://127.0.0.1:8001',
     [string]$Reader = 'ACR122'
 )
 

@@ -2,7 +2,9 @@
 @section('title', 'Verify ID')
 @section('content')
 <div class="page-head">
-    <h1>Verify ID card</h1>
+    <h1>Verify ID card
+        @if ($station)<span class="tag ok" title="Checks from this PC are recorded against this station">{{ $station->name }}</span>@endif
+    </h1>
     <form id="manual" class="filters" autocomplete="off">
         <input id="manual-uid" placeholder="Keyboard reader or typed UID" aria-label="Card UID" class="uid">
         <button class="btn btn-ghost">Check</button>
@@ -98,6 +100,7 @@
     });
 
     listenForCards(bridge, check, say);
+    stationHeartbeat(@json(route('stations.heartbeat')), csrf);
 })();
 </script>
 @endsection

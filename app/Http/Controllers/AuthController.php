@@ -29,8 +29,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         AuditLog::record('login', Auth::user());
 
-        // Verifiers (guards) land on the card check screen.
-        return redirect()->intended(route(Auth::user()->role === 'verifier' ? 'verify' : 'personnel.index'));
+        return redirect()->intended(route(Auth::user()->homeRoute()));
     }
 
     public function logout(Request $request)

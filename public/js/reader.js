@@ -5,7 +5,12 @@
 //   onCard(uid)              awaited before the next card is read
 //   onStatus(text, kind)     kind: 'ready' | 'warn'
 // A card left on the reader is reported once; lift it off and tap again to read it again.
-window.listenForCards = function (bridgeUrl, onCard, onStatus) {
+window.readerState = { ok: false, name: null };
+
+window.listenForCards = function (bridgeUrl, onCardRead, onStatusText) {
+    const onCard = onCardRead;
+    // Remember the reader's state for stationHeartbeat().
+    const onStatus = (text, kind) => { window.readerState.ok = kind === 'ready'; onStatusText(text, kind); };
     const get = (path) => fetch(bridgeUrl + path, { cache: 'no-store' }).then((r) => r.json());
     const notRunning = 'The reader program is not running on this PC. Start "start-reader-bridge.cmd" in the reader-bridge folder and reload this page.';
 
@@ -24,7 +29,20 @@ window.listenForCards = function (bridgeUrl, onCard, onStatus) {
 
     get('/status').then((s) => {
         if (!s.ok) return onStatus(s.message + ' Then reload this page.', 'warn');
+        window.readerState.name = s.reader;
         onStatus('Reader ready (' + s.reader + '). Tap a card.', 'ready');
         loop();
     }).catch(() => onStatus(notRunning, 'warn'));
+};
+
+// Tells the server every minute that this page is open and whether its card reader works.
+// The server records it only if this PC is an enrolled station (Stations page).
+window.stationHeartbeat = function (url, csrf) {
+    const beat = () => fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        body: JSON.stringify({ reader_ok: window.readerState.ok, reader_name: window.readerState.name }),
+    }).catch(() => {});
+    setTimeout(beat, 5000); // after the first reader check
+    setInterval(beat, 60000);
 };

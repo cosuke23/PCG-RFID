@@ -48,6 +48,16 @@ class User extends Authenticatable
         return in_array($this->role, ['admin', 'id_officer', 'verifier'], true);
     }
 
+    /** Route name of the page this user starts on after logging in. */
+    public function homeRoute(): string
+    {
+        return match (true) {
+            $this->canEditPersonnel() => 'dashboard',
+            $this->role === 'verifier' => 'verify',
+            default => 'personnel.index',
+        };
+    }
+
     public function canEditPersonnel(): bool
     {
         return in_array($this->role, ['admin', 'id_officer'], true);

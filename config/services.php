@@ -33,6 +33,11 @@ return [
         'url' => env('READER_BRIDGE_URL', 'http://127.0.0.1:47800'),
     ],
 
+    // true: card checks and kiosk taps are accepted only from PCs an admin enrolled (Stations page).
+    'stations' => [
+        'required' => (bool) env('REQUIRE_STATION', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

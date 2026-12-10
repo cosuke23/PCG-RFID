@@ -2,7 +2,12 @@
 @section('title', 'Log in')
 @section('content')
 <div class="login">
-    <h1>PCG RFID ID System</h1>
+    @php($seal = file_exists(public_path('img/pcg-seal.png')) ? asset('img/pcg-seal.png') : null)
+    <div class="login-brand">
+        @if ($seal)<img src="{{ $seal }}" alt="">@endif
+        <p class="org">Philippine Coast Guard</p>
+        <h1>RFID ID System</h1>
+    </div>
     <form method="post" action="{{ url('login') }}" class="card">
         @csrf
         <label>Email
@@ -13,5 +18,6 @@
         </label>
         <button class="btn">Log in</button>
     </form>
+    <p class="muted small" style="text-align:center">Authorized users only. Every login and change is recorded.</p>
 </div>
 @endsection

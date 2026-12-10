@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\AttendanceLog;
 use App\Models\Card;
 use App\Models\Scan;
+use App\Models\Station;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /** Module 9: full-screen tap station. Time always comes from the server clock. */
 class AttendanceKioskController extends Controller
 {
-    public function show()
+    public function show(Request $request)
     {
-        return view('attendance.kiosk', ['bridgeUrl' => config('services.reader_bridge.url')]);
+        return view('attendance.kiosk', [
+            'bridgeUrl' => config('services.reader_bridge.url'),
+            'station' => Station::fromRequest($request),
+        ]);
     }
 
     public function tap(Request $request)
@@ -23,12 +27,17 @@ class AttendanceKioskController extends Controller
             'mode' => ['required', Rule::in(['auto', 'in', 'out'])],
             'station' => ['nullable', 'string', 'max:50'],
         ]);
+        // An enrolled station's name and mode come from the server, not from the browser.
+        $station = Station::forScan($request);
         $uid = Card::normalizeUid($data['uid']);
         if (! $uid) {
             return response()->json(['message' => 'That is not a card UID. Tap the card again.'], 422);
         }
 
-        [$outcome, $log, $card] = AttendanceLog::tap($uid, $data['mode'], $data['station'] ?? null, $request->user()->id);
+        [$outcome, $log, $card] = AttendanceLog::tap(
+            $uid, $station?->mode ?? $data['mode'], $station?->name ?? $data['station'] ?? null,
+            $request->user()->id, stationId: $station?->id,
+        );
         $person = $card?->personnel;
 
         $message = match ($outcome) {

@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PersonnelController extends Controller
 {
@@ -120,10 +121,14 @@ class PersonnelController extends Controller
     // ponytail: center crop only, no crop UI. Add a JS cropper if officers upload uncentered photos.
     private function squarePhoto(UploadedFile $file): string
     {
-        $src = imagecreatefromstring($file->getContent());
+        $src = @imagecreatefromstring($file->getContent());
+        if (! $src) {
+            throw ValidationException::withMessages(['photo' => 'The photo could not be read. Save it again as JPG or PNG and upload it.']);
+        }
 
         // Phone photos store rotation in EXIF instead of rotating the pixels.
-        $orientation = @exif_read_data($file->getRealPath())['Orientation'] ?? 1;
+        // Without PHP's exif extension the photo is kept as is (enable extension=exif in php.ini).
+        $orientation = function_exists('exif_read_data') ? (@exif_read_data($file->getRealPath())['Orientation'] ?? 1) : 1;
         $src = match ($orientation) {
             3 => imagerotate($src, 180, 0),
             6 => imagerotate($src, -90, 0),
